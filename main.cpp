@@ -7,6 +7,9 @@
 
 int main() {
     //1. Создаём сокет
+    /*
+    socket(AF_INET, SOCK_STREAM, 0): создаёт файловый дескриптор (fd) для TCP-сокета. AF_INET — IPv4, SOCK_STREAM — потоковый (TCP)
+    */
     int listen_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (listen_fd < 0) {
         perror("socket");
@@ -14,6 +17,10 @@ int main() {
     }
 
     // 2. Разрешаем повторное использование адреса
+    /*
+    Когда сервер перезапускается, предыдущий сокет часто остаётся в TIME_WAIT - защита от запоздавших пакетов
+    Без SO_REUSEADDR новый bind() на тот же порт упадёт с EADDRINUSE (Address already in use)
+    */
     int opt = 1;
     if (setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
         perror("setsockopt");
@@ -40,6 +47,9 @@ int main() {
     // 5. Принимаем одно соединение
     sockaddr_in client_addr{};
     socklen_t client_len = sizeof(client_addr);
+    /*
+    Достаёт одно готовое входящее соединение из очереди ядра и создаёт новый сокет специально для общения с этим клиентом.
+    */
     int client_fd = accept(listen_fd, (sockaddr*)&client_addr, &client_len);
     if (client_fd < 0) {
         perror("accept");
